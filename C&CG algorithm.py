@@ -211,7 +211,7 @@ try:
         Mmodel.addConstr(Wt[i] >= w[i]-M*(1-y[i]))     
         Mmodel.addConstr(Wt[i] <= M*y[i])   
         
-    #flow fonservation constraints
+    #flow conservation constraints
     Mmodel.addConstr(x.sum(0,'*') == 1)
     Mmodel.addConstr(x.sum('*',2*N+1) == 1)
     
@@ -373,7 +373,7 @@ try:
     for i in V:
         Smodel.addConstr(td_m[i] == ta_m[i]+s[i])                      
     
-    #watting time constraints
+    #waiting time constraints
     for i in windex.keys():
         Smodel.addConstr(w_m[i[1]] <= WT_m[i]+M*(1-x_sol[i]))
         Smodel.addConstr(w_m[i[1]] >= WT_m[i]-M*(1-x_sol[i]))

@@ -188,7 +188,7 @@ try:
         Lmodel.addConstr(Wt[i] >= w[i]-M*(1-y[i]))     
         Lmodel.addConstr(Wt[i] <= M*y[i])    
             
-    #flow fonservation constraints
+    #flow conservation constraints
     Lmodel.addConstr(x.sum(0,'*') == 1)
     Lmodel.addConstr(x.sum('*',2*N+1) == 1)
     
@@ -337,7 +337,7 @@ try:
                     Umodel.addConstr(ET_m[i] <= Requests[j][2]-ta_m[i]+u1_m[i]*M)
                     Umodel.addConstr(ET_m[i] <= (1-u1_m[i])*M)
                 break
-    #service times constraints
+    #service time constraints
     for i in Vp:
         for j in Vd:
             Umodel.addConstr(ta_m[i] <= ta_m[j])
