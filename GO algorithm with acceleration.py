@@ -5,19 +5,19 @@ import matplotlib.pyplot as plt
 import numpy as np
 import xlrd
 import time
-from collections import OrderedDict  # OrderedDict 有序字典，记住元素被添加的顺序
+from collections import OrderedDict  
 
 
 def ReadData(DataPath, Requests, Traveltime):
     print("ReadData !")
     data = xlrd.open_workbook(DataPath)
     table = data.sheets()[0]
-    nrows = table.nrows  # 将第一个表格中的数据存储到一个名为Requests的有序字典中
+    nrows = table.nrows  
     count = 1
 
     for i in range(1, nrows):
         row = table.row_values(i)
-        if row[0] not in Requests.keys():  # 每行数据的第一列作为字典的键，对应的值是一个列表，
+        if row[0] not in Requests.keys():  
             Requests[row[0]] = [count, row[1], row[2], row[3], row[4], row[5]]
             count = count + 1
 
@@ -30,7 +30,7 @@ def ReadData(DataPath, Requests, Traveltime):
             Traveltime[row[0]] = [count, row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9], \
                                   row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18],
                                   row[19], \
-                                  row[20]]  # 测试用
+                                  row[20]]  
             count = count + 1
 
 
@@ -59,7 +59,6 @@ try:
     LB = -np.inf
     UB = np.inf
     iter_cnt = 0
-    max_iter = 100
 
     V = []
     Vp = []
@@ -123,31 +122,31 @@ try:
     for i in xindex.keys():
         for tr in Traveltime.keys():
             if i[0] == Traveltime[tr][1] and i[1] == Traveltime[tr][2]:
-                TN = int(Traveltime[tr][4])  # 断点数
+                TN = int(Traveltime[tr][4])  
                 Nindex[i] = TN
-                tt[i] = Traveltime[tr][3]  # 不确定行驶时间偏差部分
+                tt[i] = Traveltime[tr][3]  
                 for n in range(1, TN + 1):
-                    pindex[i[0], i[1], n] = (Traveltime[tr][12 + n]) * c1  # 12表示第一个断点行驶时间值对应的前一列
-                    Lpindex[i[0], i[1], n] = Traveltime[tr][12 + n]  # 断点值
-                    dpindex[i[0], i[1], n] = Traveltime[tr][4 + n]  # 断点集
+                    pindex[i[0], i[1], n] = (Traveltime[tr][12 + n]) * c1  
+                    Lpindex[i[0], i[1], n] = Traveltime[tr][12 + n]  
+                    dpindex[i[0], i[1], n] = Traveltime[tr][4 + n]  
                     if n <= TN - 1:
                         Laindex[i[0], i[1], n] = 0
                 break
 
     Lmodel = Model()
 
-    p = Lmodel.addVars(pindex.keys(), lb=0, ub=1, obj=pindex, vtype=GRB.CONTINUOUS, name='p')  # 变量p_ijn
-    Ey = Lmodel.addVars(Vdindex.keys(), lb=0, ub=120, obj=Vdindex, vtype=GRB.CONTINUOUS, name='Ey')  # 变量Ey_i
-    Ly = Lmodel.addVars(Lyindex.keys(), lb=0, ub=120, obj=Lyindex, vtype=GRB.CONTINUOUS, name='Ly')  # 变量Ly_i
-    y = Lmodel.addVars(yindex.keys(), obj=yindex, vtype=GRB.BINARY, name='y')  # 变量y_i
-    yf = Lmodel.addVars(yfindex.keys(), lb=1, ub=1, obj=yfindex, vtype=GRB.BINARY, name='yf')  # 辅助变量
-    Wt = Lmodel.addVars(Vpindex.keys(), lb=0, ub=120, obj=Vpindex, vtype=GRB.CONTINUOUS, name='Wt')  # 变量Wt_i
+    p = Lmodel.addVars(pindex.keys(), lb=0, ub=1, obj=pindex, vtype=GRB.CONTINUOUS, name='p')  
+    Ey = Lmodel.addVars(Vdindex.keys(), lb=0, ub=120, obj=Vdindex, vtype=GRB.CONTINUOUS, name='Ey')  
+    Ly = Lmodel.addVars(Lyindex.keys(), lb=0, ub=120, obj=Lyindex, vtype=GRB.CONTINUOUS, name='Ly') 
+    y = Lmodel.addVars(yindex.keys(), obj=yindex, vtype=GRB.BINARY, name='y')  
+    yf = Lmodel.addVars(yfindex.keys(), lb=1, ub=1, obj=yfindex, vtype=GRB.BINARY, name='yf')  
+    Wt = Lmodel.addVars(Vpindex.keys(), lb=0, ub=120, obj=Vpindex, vtype=GRB.CONTINUOUS, name='Wt') 
 
-    x = Lmodel.addVars(xindex.keys(), vtype=GRB.BINARY, name='x')  # 变量x_ij
-    ET = Lmodel.addVars(Vdindex.keys(), lb=0, ub=120, vtype=GRB.CONTINUOUS, name='ET')  # 变量T_i
-    LT = Lmodel.addVars(vindex.keys(), lb=0, ub=120, vtype=GRB.CONTINUOUS, name='LT')  # 变量LT_i
-    w = Lmodel.addVars(Vpindex.keys(), lb=0, ub=120, vtype=GRB.CONTINUOUS, name='w')  # 变量w_i
-    WT = Lmodel.addVars(windex.keys(), lb=0, ub=120, vtype=GRB.CONTINUOUS, name='WT')  # 变量WT_i
+    x = Lmodel.addVars(xindex.keys(), vtype=GRB.BINARY, name='x')  
+    ET = Lmodel.addVars(Vdindex.keys(), lb=0, ub=120, vtype=GRB.CONTINUOUS, name='ET')  
+    LT = Lmodel.addVars(vindex.keys(), lb=0, ub=120, vtype=GRB.CONTINUOUS, name='LT')  
+    w = Lmodel.addVars(Vpindex.keys(), lb=0, ub=120, vtype=GRB.CONTINUOUS, name='w')  
+    WT = Lmodel.addVars(windex.keys(), lb=0, ub=120, vtype=GRB.CONTINUOUS, name='WT')  
 
     ta = Lmodel.addVars(2 * N + 2, lb=0, ub=150, vtype=GRB.CONTINUOUS, name='ta')
     td = Lmodel.addVars(2 * N + 2, lb=0, ub=150, vtype=GRB.CONTINUOUS, name='td')
@@ -159,13 +158,13 @@ try:
     u2 = Lmodel.addVars(yindex.keys(), vtype=GRB.BINARY, name='u2')
     u3 = Lmodel.addVars(windex.keys(), vtype=GRB.BINARY, name='u3')
 
-    # z1混整项线性化约束
+    # Linearization constraints
     for tp in pindex.keys():
         Lmodel.addConstr(p[tp] <= ln[tp])
         Lmodel.addConstr(p[tp] >= ln[tp] - (1 - x[tp[0], tp[1]]))
         Lmodel.addConstr(p[tp] <= x[tp[0], tp[1]])
 
-    # z2混整项及max线性化约束
+    # Linearization constraints
     for i in Vpd:
         for j in Requests.keys():
             if i == Requests[j][0]:
@@ -180,70 +179,69 @@ try:
 
     for i in Vdindex.keys():
         Lmodel.addConstr(Ey[i] <= ET[i])
-        Lmodel.addConstr(Ey[i] >= ET[i] - M * (1 - y[i]))  # ETi与yi的线性化约束
+        Lmodel.addConstr(Ey[i] >= ET[i] - M * (1 - y[i]))  
         Lmodel.addConstr(Ey[i] <= M * y[i])
 
     for i in yindex.keys():
         Lmodel.addConstr(Ly[i] <= LT[i])
-        Lmodel.addConstr(Ly[i] >= LT[i] - M * (1 - y[i]))  # LTi与yi的线性化约束
+        Lmodel.addConstr(Ly[i] >= LT[i] - M * (1 - y[i]))  
         Lmodel.addConstr(Ly[i] <= M * y[i])
 
     for i in Vpindex.keys():
         Lmodel.addConstr(Wt[i] <= w[i])
-        Lmodel.addConstr(Wt[i] >= w[i] - M * (1 - y[i]))  # wi与yi的线性化约束
+        Lmodel.addConstr(Wt[i] >= w[i] - M * (1 - y[i]))  
         Lmodel.addConstr(Wt[i] <= M * y[i])
 
-        # 车辆从场站0出发，必修回到场站2n+1
+        # Flow conservation constraints
     Lmodel.addConstr(x.sum(0, '*') == 1)
     Lmodel.addConstr(x.sum('*', 2 * N + 1) == 1)
 
-    # 车辆到达站点后必需离开
     for j in Vpd:
         Lmodel.addConstr(x.sum('*', j) - x.sum(j, '*') == 0)
         Lmodel.addConstr(x.sum('*', j) == y[j])
     for i in Vp:
         Lmodel.addConstr(y[i] == y[i + N])
 
-    # 服务顺序约束
+    # service time constraints
     for i in Vp:
         for j in Vd:
             Lmodel.addConstr(ta[i] <= ta[j])
 
     Lmodel.addConstr(ta[0] == 0)
     for i in V:
-        Lmodel.addConstr(td[i] == ta[i] + s[i])  # 出发时间=到达时间+服务时间
+        Lmodel.addConstr(td[i] == ta[i] + s[i])  
 
-    # 等待时间约束
+    # waiting time constraints
     for i in windex.keys():
         Lmodel.addConstr(w[i[1]] <= WT[i] + M * (1 - x[i]))
         Lmodel.addConstr(w[i[1]] >= WT[i] - M * (1 - x[i]))
-    # 相邻两点间到达时间约束
+    # arrival time constraints
     for i in xindex.keys():
         expr = LinExpr()
         for j in Lpindex.keys():
             if i[0] == j[0] and i[1] == j[1]:
                 expr.addTerms(Lpindex[j], ln[j])
         if i[1] in Vp:
-            Lmodel.addConstr(td[i[0]] + expr + w[i[1]] <= ta[i[1]] + M * (1 - x[i]))  # 相邻两站点间到达时间约束(上车站点——waiting time)
+            Lmodel.addConstr(td[i[0]] + expr + w[i[1]] <= ta[i[1]] + M * (1 - x[i]))  
             for k in Requests.keys():
                 if i[1] == Requests[k][0]:
                     Lmodel.addConstr(Requests[k][2] - (td[i[0]] + expr) <= WT[i])
                     Lmodel.addConstr(WT[i] <= Requests[k][2] - (td[i[0]] + expr) + u3[i] * M)
                     Lmodel.addConstr(WT[i] <= (1 - u3[i]) * M)
         else:
-            Lmodel.addConstr(td[i[0]] + expr <= ta[i[1]] + M * (1 - x[i]))  # 相邻两站点间到达时间约束(下车站点)
+            Lmodel.addConstr(td[i[0]] + expr <= ta[i[1]] + M * (1 - x[i]))  
 
-    # 车辆最大行驶时间约束
+    # maximum operating time constraints
     LLpindex_tupledict = {}
     LLpindex_tupledict = tupledict(Lpindex)
     expr = LinExpr()
     for i in yindex.keys():
         expr.addTerms(s[i], y[i])
     Lmodel.addConstr(
-        td[0] + p.prod(LLpindex_tupledict) + expr + Wt.sum('*') == ta[2 * N + 1])  # 压缩车辆行驶时间，防止车辆在途中等待而不受到惩罚
+        td[0] + p.prod(LLpindex_tupledict) + expr + Wt.sum('*') == ta[2 * N + 1])  
     Lmodel.addConstr(ta[2 * N + 1] <= Tmax)
 
-    # 分段线性行驶时间依赖函数的线性化约束
+    # Linearization constraints
     for i in xindex.keys():
         Lmodel.addConstr(ln.sum(i[0], i[1], '*') == 1)
         Lmodel.addConstr(Lta.sum(i[0], i[1], '*') == 1)
@@ -256,7 +254,7 @@ try:
     for i in xindex.keys():
         for tr in Nindex.keys():
             if i == tr:
-                TN = int(Nindex[tr])  # 断点数
+                TN = int(Nindex[tr])  
                 for n in range(1, TN + 1):
                     if n == 1:
                         Lmodel.addConstr(ln[i[0], i[1], n] <= Lta[i[0], i[1], n])
@@ -267,9 +265,7 @@ try:
                 break
 
     DualReductions = 0
-    # 记录求解开始时间
     start_time = time.time()
-    # 设置Solution pool 的大小
     num_solutions = 10
     Lmodel.Params.PoolSolutions = num_solutions
     Lmodel.optimize()
@@ -285,21 +281,18 @@ try:
 
     elif Lmodel.status == GRB.OPTIMAL:
         print('-' * 20, 'Solved Successfully', '-' * 20)
-        # 输出求解总用时
         print(f'Solve Time: {time.time() - start_time} s')
-        # 求解松弛问题后，更新下界
+        # update LB
         LB = max(LB, Lmodel.ObjVal)
         print('Lower bound:', LB)
-        solution_count = Lmodel.SolCount  # 获取求解池中可行解的数量
+        solution_count = Lmodel.SolCount  
         if num_solutions > solution_count:
             num_solutions = solution_count
-        # 获取Solution Pool中前五个可行解
         x_sol = {}
         y_sol = {}
-        # obj_sol = {}
+
         for i in range(num_solutions):
             Lmodel.Params.SolutionNumber = i
-            # obj_sol[i] = Lmodel.PoolObjVal
             for j in xindex.keys():
                 x_sol[j[0], j[1], i] = x[j].Xn
             for k in yindex.keys():
@@ -309,22 +302,22 @@ try:
 
         Umodel = Model()
 
-        sta = Umodel.addVars(xindex.keys(), lb=0, ub=1, vtype=GRB.CONTINUOUS, name='sta')  # 扰动系数sta_ij
+        sta = Umodel.addVars(xindex.keys(), lb=0, ub=1, vtype=GRB.CONTINUOUS, name='sta')  
         ET_m = Umodel.addVars(Vdindex.keys(), lb=0, ub=120, vtype=GRB.CONTINUOUS, name='ET_m')
-        LT_m = Umodel.addVars(yindex.keys(), lb=0, ub=120, vtype=GRB.CONTINUOUS, name='LT_m')  # 变量LT_i
+        LT_m = Umodel.addVars(yindex.keys(), lb=0, ub=120, vtype=GRB.CONTINUOUS, name='LT_m')  
 
-        w_m = Umodel.addVars(Vpindex.keys(), lb=0, ub=120, vtype=GRB.CONTINUOUS, name='w_m')  # 变量w_i
-        WT_m = Umodel.addVars(windex.keys(), lb=0, ub=120, vtype=GRB.CONTINUOUS, name='WT_m')  # 变量WT_i
+        w_m = Umodel.addVars(Vpindex.keys(), lb=0, ub=120, vtype=GRB.CONTINUOUS, name='w_m') 
+        WT_m = Umodel.addVars(windex.keys(), lb=0, ub=120, vtype=GRB.CONTINUOUS, name='WT_m') 
         ln_m = Umodel.addVars(pindex.keys(), lb=0, ub=1, vtype=GRB.CONTINUOUS, name='ln_m')
         Lta_m = Umodel.addVars(Laindex.keys(), vtype=GRB.BINARY, name='Lta_m')
 
-        ta_m = Umodel.addVars(2 * N + 2, lb=0, ub=150, vtype=GRB.CONTINUOUS, name='ta_m')  # 到站时间
-        td_m = Umodel.addVars(2 * N + 2, lb=0, ub=150, vtype=GRB.CONTINUOUS, name='td_m')  # 出发时间
+        ta_m = Umodel.addVars(2 * N + 2, lb=0, ub=150, vtype=GRB.CONTINUOUS, name='ta_m')  
+        td_m = Umodel.addVars(2 * N + 2, lb=0, ub=150, vtype=GRB.CONTINUOUS, name='td_m')  
         u1_m = Umodel.addVars(Vdindex.keys(), vtype=GRB.BINARY, name='u1_m')
         u2_m = Umodel.addVars(yindex.keys(), vtype=GRB.BINARY, name='u2_m')
         u3_m = Umodel.addVars(windex.keys(), vtype=GRB.BINARY, name='u3_m')
 
-        # 设置目标函数
+        # set objective
         expr = LinExpr()
         for i in xindex.keys():
             expr.addTerms(c1 * tt[i] * x_sol[i[0], i[1], numsol], sta[i])
@@ -337,12 +330,12 @@ try:
         for i in yindex.keys():
             expr.addTerms(Lyindex[i] * y_sol[i, numsol], LT_m[i])
             expr.addConstant(yfindex[i] * (1 - y_sol[i, numsol]))
-        Umodel.setObjective(expr, GRB.MAXIMIZE)  # 最大化
+        Umodel.setObjective(expr, GRB.MAXIMIZE)  
 
-        # 保守度控制约束
+        # constraints
         Umodel.addConstr(sta.sum('*', '*') <= UN)
 
-        # max线性化约束
+        # linearization constraints for max
         for i in Vpd:
             for j in Requests.keys():
                 if i == Requests[j][0]:
@@ -354,21 +347,20 @@ try:
                         Umodel.addConstr(ET_m[i] <= Requests[j][2] - ta_m[i] + u1_m[i] * M)
                         Umodel.addConstr(ET_m[i] <= (1 - u1_m[i]) * M)
                     break
-        # 服务顺序约束
+        #service time constraints
         for i in Vp:
             for j in Vd:
                 Umodel.addConstr(ta_m[i] <= ta_m[j])
-
-        # 站点到达时间约束
+                
         Umodel.addConstr(ta_m[0] == 0)
         for i in V:
-            Umodel.addConstr(td_m[i] == ta_m[i] + s[i])  # 出发时间=到达时间+服务时间
+            Umodel.addConstr(td_m[i] == ta_m[i] + s[i]) 
 
-        # 等待时间约束
+        # waiting time constraints
         for i in windex.keys():
             Umodel.addConstr(w_m[i[1]] <= WT_m[i] + M * (1 - x_sol[i[0], i[1], numsol]))
             Umodel.addConstr(w_m[i[1]] >= WT_m[i] - M * (1 - x_sol[i[0], i[1], numsol]))
-        # 相邻两站点间到达时间约束
+        # arrival time constraints
         for i in xindex.keys():
             expr = LinExpr()
             for j in Lpindex.keys():
@@ -376,7 +368,7 @@ try:
                     expr.addTerms(Lpindex[j], ln_m[j])
             if i[1] in Vp:
                 Umodel.addConstr(td_m[i[0]] + expr + sta[i] * tt[i] + w_m[i[1]] <= ta_m[i[1]] + M * (
-                            1 - x_sol[i[0], i[1], numsol]))  # 相邻两站点间到达时间约束(上车站点——waiting time)
+                            1 - x_sol[i[0], i[1], numsol]))  
                 for k in Requests.keys():
                     if i[1] == Requests[k][0]:
                         Umodel.addConstr(Requests[k][2] - (td_m[i[0]] + expr + sta[i] * tt[i]) <= WT_m[i])
@@ -384,9 +376,9 @@ try:
                         Umodel.addConstr(WT_m[i] <= (1 - u3_m[i]) * M)
             else:
                 Umodel.addConstr(td_m[i[0]] + expr + sta[i] * tt[i] <= ta_m[i[1]] + M * (
-                            1 - x_sol[i[0], i[1], numsol]))  # 相邻两站点间到达时间约束(下车站点)
+                            1 - x_sol[i[0], i[1], numsol]))  
 
-        # 车辆最大行驶时间约束
+        # maximum operating time constraints
         exprc = LinExpr()
         for i in Lpindex.keys():
             exprc.addTerms(Lpindex[i] * x_sol[i[0], i[1], numsol], ln_m[i])
@@ -396,10 +388,10 @@ try:
             exprc.addTerms(y_sol[i, numsol], w_m[i])
         for i in yindex.keys():
             exprc.addConstant(s[i] * y_sol[i, numsol])
-        Umodel.addConstr(exprc + td_m[0] == ta_m[2 * N + 1])  # 待更新约束
+        Umodel.addConstr(exprc + td_m[0] == ta_m[2 * N + 1])  
         Umodel.addConstr(ta_m[2 * N + 1] <= Tmax)
 
-        # 分段线性行驶时间依赖函数的线性化约束
+        # linearization constraints for travel time
         for i in xindex.keys():
             Umodel.addConstr(ln_m.sum(i[0], i[1], '*') == 1)
             Umodel.addConstr(Lta_m.sum(i[0], i[1], '*') == 1)
@@ -412,7 +404,7 @@ try:
         for i in xindex.keys():
             for tr in Nindex.keys():
                 if i == tr:
-                    TN = int(Nindex[tr])  # 断点数
+                    TN = int(Nindex[tr])  
                     for n in range(1, TN + 1):
                         if n == 1:
                             Umodel.addConstr(ln_m[i[0], i[1], n] <= Lta_m[i[0], i[1], n])
@@ -424,7 +416,6 @@ try:
 
         Umodel.optimize()
         Umodel.write("Umodel.lp")
-        # Umodel.computeIIS()
 
         if Umodel.status == GRB.INFEASIBLE:
             print('Optimization was stopped with status %d' % Lmodel.status)
@@ -437,7 +428,7 @@ try:
 
         elif Umodel.status == GRB.OPTIMAL:
             print('-' * 20, 'Solved Successfully', '-' * 20)
-            print('obj: %g' % Umodel.ObjVal)  # 输出目标函数值
+            print('obj: %g' % Umodel.ObjVal)  
 
             if Umodel.ObjVal < UB:
                 UB = Umodel.ObjVal
@@ -466,7 +457,7 @@ try:
                     sol_ET[i] = ET_m[i].X
                 for i in xindex.keys():
                     sol_sta[i] = sta[i].X
-    # 记录更新后的上下界
+    
     pub.append(UB)
     plb.append(LB)
     piter.append(iter_cnt)
@@ -474,15 +465,15 @@ try:
     print('Upper bound:', UB)
     print('Gap: {} %  '.format(Gap), end='\t')
 
-    while (LB < UB and iter_cnt <= max_iter):
+    while (LB < UB):
         iter_cnt += 1
         print('\n iter : {} '.format(iter_cnt), end='\t | ')
         if Umodel.status == GRB.INFEASIBLE:
             print('Optimization was stopped with status %d' % Umodel.status)
             LB = np.inf
-            continue  # 中止当前迭代，并且不执行剩下的循环体中的代码，直接进入下一次循环
+            continue  
         elif Umodel.status == GRB.OPTIMAL:
-            # 对LB问题添加剔除当前最优解约束
+            # add constraint to eliminate the current solution
             for numsol in range(num_solutions):
                 A = {}
                 B = {}
@@ -509,8 +500,7 @@ try:
                         exprb.addTerms(1, y[i])
                 exprb.addConstant(len(B))
                 Lmodel.addConstr(expra + exprb >= 1)
-            # 剔除所有次优解后优化模型
-            # 设置Solution pool 的大小
+
             num_solutions = 10
             Lmodel.Params.PoolSolutions = num_solutions
             Lmodel.optimize()
@@ -524,16 +514,14 @@ try:
             elif Lmodel.status == GRB.OPTIMAL:
                 LB = max(LB, Lmodel.ObjVal)
                 print('Lower bound:', LB)
-                solution_count = Lmodel.SolCount  # 获取求解池中可行解的数量
+                solution_count = Lmodel.SolCount  
                 if num_solutions > solution_count:
                     num_solutions = solution_count
-                # 获取Solution Pool中前五个可行解
+
                 x_sol = {}
                 y_sol = {}
-                # obj_sol = {}
                 for i in range(num_solutions):
                     Lmodel.Params.SolutionNumber = i
-                    # obj_sol[i] = Lmodel.PoolObjVal
                     for j in xindex.keys():
                         x_sol[j[0], j[1], i] = x[j].Xn
                     for k in yindex.keys():
@@ -543,22 +531,22 @@ try:
 
                     Umodel = Model()
 
-                    sta = Umodel.addVars(xindex.keys(), lb=0, ub=1, vtype=GRB.CONTINUOUS, name='sta')  # 扰动系数sta_ij
+                    sta = Umodel.addVars(xindex.keys(), lb=0, ub=1, vtype=GRB.CONTINUOUS, name='sta')  
                     ET_m = Umodel.addVars(Vdindex.keys(), lb=0, ub=120, vtype=GRB.CONTINUOUS, name='ET_m')
-                    LT_m = Umodel.addVars(yindex.keys(), lb=0, ub=120, vtype=GRB.CONTINUOUS, name='LT_m')  # 变量LT_i
+                    LT_m = Umodel.addVars(yindex.keys(), lb=0, ub=120, vtype=GRB.CONTINUOUS, name='LT_m')  
 
-                    w_m = Umodel.addVars(Vpindex.keys(), lb=0, ub=120, vtype=GRB.CONTINUOUS, name='w_m')  # 变量w_i
-                    WT_m = Umodel.addVars(windex.keys(), lb=0, ub=120, vtype=GRB.CONTINUOUS, name='WT_m')  # 变量WT_i
+                    w_m = Umodel.addVars(Vpindex.keys(), lb=0, ub=120, vtype=GRB.CONTINUOUS, name='w_m')  
+                    WT_m = Umodel.addVars(windex.keys(), lb=0, ub=120, vtype=GRB.CONTINUOUS, name='WT_m')  
                     ln_m = Umodel.addVars(pindex.keys(), lb=0, ub=1, vtype=GRB.CONTINUOUS, name='ln_m')
                     Lta_m = Umodel.addVars(Laindex.keys(), vtype=GRB.BINARY, name='Lta_m')
 
-                    ta_m = Umodel.addVars(2 * N + 2, lb=0, ub=150, vtype=GRB.CONTINUOUS, name='ta_m')  # 到站时间
-                    td_m = Umodel.addVars(2 * N + 2, lb=0, ub=150, vtype=GRB.CONTINUOUS, name='td_m')  # 出发时间
+                    ta_m = Umodel.addVars(2 * N + 2, lb=0, ub=150, vtype=GRB.CONTINUOUS, name='ta_m')  
+                    td_m = Umodel.addVars(2 * N + 2, lb=0, ub=150, vtype=GRB.CONTINUOUS, name='td_m')  
                     u1_m = Umodel.addVars(Vdindex.keys(), vtype=GRB.BINARY, name='u1_m')
                     u2_m = Umodel.addVars(yindex.keys(), vtype=GRB.BINARY, name='u2_m')
                     u3_m = Umodel.addVars(windex.keys(), vtype=GRB.BINARY, name='u3_m')
-
-                    # 设置目标函数
+                    
+                    #objective
                     expr = LinExpr()
                     for i in xindex.keys():
                         expr.addTerms(c1 * tt[i] * x_sol[i[0], i[1], numsol], sta[i])
@@ -571,13 +559,12 @@ try:
                     for i in yindex.keys():
                         expr.addTerms(Lyindex[i] * y_sol[i, numsol], LT_m[i])
                         expr.addConstant(yfindex[i] * (1 - y_sol[i, numsol]))
-                    Umodel.setObjective(expr, GRB.MAXIMIZE)  # 最大化
+                    Umodel.setObjective(expr, GRB.MAXIMIZE) 
 
-                    # 保守度控制约束
+                    # constraints
                     Umodel.addConstr(sta.sum('*', '*') <= UN)
-                    Umodel.addConstr(sta.sum(0, 2 * N + 1) == 0)
 
-                    # max线性化约束
+                    # constraints for max
                     for i in Vpd:
                         for j in Requests.keys():
                             if i == Requests[j][0]:
@@ -589,21 +576,20 @@ try:
                                     Umodel.addConstr(ET_m[i] <= Requests[j][2] - ta_m[i] + u1_m[i] * M)
                                     Umodel.addConstr(ET_m[i] <= (1 - u1_m[i]) * M)
                                 break
-                    # 服务顺序约束
+                    # service time constraints
                     for i in Vp:
                         for j in Vd:
                             Umodel.addConstr(ta_m[i] <= ta_m[j])
 
-                    # 站点到达时间约束
                     Umodel.addConstr(ta_m[0] == 0)
                     for i in V:
-                        Umodel.addConstr(td_m[i] == ta_m[i] + s[i])  # 出发时间=到达时间+服务时间
+                        Umodel.addConstr(td_m[i] == ta_m[i] + s[i]) 
 
-                    # 等待时间约束
+                    # waiting time constraints
                     for i in windex.keys():
                         Umodel.addConstr(w_m[i[1]] <= WT_m[i] + M * (1 - x_sol[i[0], i[1], numsol]))
                         Umodel.addConstr(w_m[i[1]] >= WT_m[i] - M * (1 - x_sol[i[0], i[1], numsol]))
-                    # 相邻两站点间到达时间约束
+                    # arrival time constraints
                     for i in xindex.keys():
                         expr = LinExpr()
                         for j in Lpindex.keys():
@@ -611,7 +597,7 @@ try:
                                 expr.addTerms(Lpindex[j], ln_m[j])
                         if i[1] in Vp:
                             Umodel.addConstr(td_m[i[0]] + expr + sta[i] * tt[i] + w_m[i[1]] <= ta_m[i[1]] + M * (
-                                        1 - x_sol[i[0], i[1], numsol]))  # 相邻两站点间到达时间约束(上车站点——waiting time)
+                                        1 - x_sol[i[0], i[1], numsol]))  
                             for k in Requests.keys():
                                 if i[1] == Requests[k][0]:
                                     Umodel.addConstr(Requests[k][2] - (td_m[i[0]] + expr + sta[i] * tt[i]) <= WT_m[i])
@@ -620,9 +606,9 @@ try:
                                     Umodel.addConstr(WT_m[i] <= (1 - u3_m[i]) * M)
                         else:
                             Umodel.addConstr(td_m[i[0]] + expr + sta[i] * tt[i] <= ta_m[i[1]] + M * (
-                                        1 - x_sol[i[0], i[1], numsol]))  # 相邻两站点间到达时间约束(下车站点)
+                                        1 - x_sol[i[0], i[1], numsol]))  
 
-                    # 车辆最大行驶时间约束
+                    # maximum operating time constraints
                     exprc = LinExpr()
                     for i in Lpindex.keys():
                         exprc.addTerms(Lpindex[i] * x_sol[i[0], i[1], numsol], ln_m[i])
@@ -632,10 +618,10 @@ try:
                         exprc.addTerms(y_sol[i, numsol], w_m[i])
                     for i in yindex.keys():
                         exprc.addConstant(s[i] * y_sol[i, numsol])
-                    Umodel.addConstr(exprc + td_m[0] == ta_m[2 * N + 1])  # 待更新约束
+                    Umodel.addConstr(exprc + td_m[0] == ta_m[2 * N + 1]) 
                     Umodel.addConstr(ta_m[2 * N + 1] <= Tmax)
 
-                    # 分段线性行驶时间依赖函数的线性化约束
+                    # linearization constraints for travel time
                     for i in xindex.keys():
                         Umodel.addConstr(ln_m.sum(i[0], i[1], '*') == 1)
                         Umodel.addConstr(Lta_m.sum(i[0], i[1], '*') == 1)
@@ -648,7 +634,7 @@ try:
                     for i in xindex.keys():
                         for tr in Nindex.keys():
                             if i == tr:
-                                TN = int(Nindex[tr])  # 断点数
+                                TN = int(Nindex[tr])  
                                 for n in range(1, TN + 1):
                                     if n == 1:
                                         Umodel.addConstr(ln_m[i[0], i[1], n] <= Lta_m[i[0], i[1], n])
@@ -661,7 +647,6 @@ try:
 
                     Umodel.optimize()
                     Umodel.write("Umodel.lp")
-                    # Umodel.computeIIS()
 
                     if Umodel.status == GRB.INFEASIBLE:
                         print('Optimization was stopped with status %d' % Lmodel.status)
@@ -674,7 +659,7 @@ try:
 
                     elif Umodel.status == GRB.OPTIMAL:
                         print('-' * 20, 'Solved Successfully', '-' * 20)
-                        print('obj: %g' % Umodel.ObjVal)  # 输出目标函数值
+                        print('obj: %g' % Umodel.ObjVal)  
 
                         if Umodel.ObjVal < UB:
                             UB = Umodel.ObjVal
@@ -703,16 +688,16 @@ try:
                                 sol_ET[i] = ET_m[i].X
                             for i in xindex.keys():
                                 sol_sta[i] = sta[i].X
-                # 记录每次迭代更新后的上下界
+               
                 print('\nUB (iter {}): {}'.format(iter_cnt, UB), end='\t | ')
                 Gap = round(100 * (UB - LB) / UB, 2)
                 print('Gap: {} %  '.format(Gap), end='\t')
-                # 记录每次迭代的上下界
+               
                 pub.append(UB)
                 plb.append(LB)
                 piter.append(iter_cnt)
 
-    ##############迭代结束，输出最优解###########
+    ##############Iteration termination###########
     print('\nthe number of iteration : {}'.format(iter_cnt))
     print('\nOptimal solution found !')
     print('Opt_Obj : {}'.format(UB))
@@ -749,7 +734,7 @@ try:
     print(pub)
     print(plb)
 
-    ###############绘图##################
+    ###############figure##################
     plt.plot(piter, pub, label='UB')
     plt.plot(piter, plb, label='LB')
     plt.title("LB-UB")
